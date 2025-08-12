@@ -1,75 +1,110 @@
+const ROCK = 0
+const PAPER = 1
+const SCISSORS = 2
+
+let humanScore = 0
+let computerScore = 0
+
+const buttons = document.querySelectorAll("button")
+buttons.forEach(button => button.addEventListener("click", () => {
+    playRound(getHumanChoice(button.classList[0]), getComputerChoice())
+}))
+
+const result = document.createElement("div")
+const round = document.createElement("p")
+const score = document.createElement("p")
+const final = document.createElement("p")
+document.body.appendChild(result)
+result.appendChild(round)
+result.appendChild(score)
+result.appendChild(final)
+
+
 function getComputerChoice() {
-    let nbRandom = Math.round(Math.random() * 2)
-    switch (nbRandom) {
-        case 0:
-            return "Rock"
-        case 1:
-            return "Paper"
-        default:
-            return "Scissors"
+    return Math.round(Math.random() * 2)
+}
+
+function getHumanChoice(value) {
+    switch (value) {
+        case "rock":
+            return ROCK
+        case "paper":
+            return PAPER
+        case "scissors":
+            return SCISSORS
     }
 }
 
-function getHumanChoice() {
-    let choice = prompt("Choose rock, paper, or scissors").toLowerCase()
-    return choice.charAt(0).toUpperCase() + choice.slice(1)
+function choiceToString(choice) {
+    switch (choice) {
+        case ROCK: return "Rock"
+        case PAPER: return "Paper"
+        case SCISSORS: return "Scissors"
+    }
 }
 
 function playRound(humanChoice, computerChoice) {
-    const winText = "You win the round! " + humanChoice + " beats " + computerChoice
-    const loseText = "You lose the round! " + computerChoice + " beats " + humanChoice
+    const winText = "You win the round! " + choiceToString(humanChoice) + " beats " + choiceToString(computerChoice)
+    const loseText = "You lose the round! " + choiceToString(computerChoice) + " beats " + choiceToString(humanChoice)
+
+    let winner 
 
     if (humanChoice === computerChoice) {
-        console.log("It's a tie! You both chose " + humanChoice)
-        return 0
-    } else if (humanChoice === "Rock") {
-        if (computerChoice === "Paper") {
-            console.log(loseText)
-            return -1
+        round.textContent = "It's a tie! You both chose " + choiceToString(humanChoice)
+        winner = 0
+    } else if (humanChoice === ROCK) {
+        if (computerChoice === PAPER) {
+            round.textContent = loseText
+            winner = -1
         } else {
-            console.log(winText)
-            return 1
+            round.textContent = winText
+            winner = 1
         }
-    } else if (humanChoice === "Scissors") {
-        if (computerChoice === "Rock") {
-            console.log(loseText)
-            return -1
+    } else if (humanChoice === SCISSORS) {
+        if (computerChoice === ROCK) {
+            round.textContent = loseText
+            winner = -1
         } else {
-            console.log(winText)
-            return 1
+            round.textContent = winText
+            winner = 1
         }
-    } else if (humanChoice === "Paper") {
-        if (computerChoice === "Scissors") {
-            console.log(loseText)
-            return -1
+    } else if (humanChoice === PAPER) {
+        if (computerChoice === SCISSORS) {
+            round.textContent = loseText
+            winner = -1
         } else {
-            console.log(winText)
-            return 1
+            round.textContent = winText
+            winner = 1
         }
+    }
+
+    updateScore(winner)
+}
+
+function updateScore(winner) { 
+    if (winner == 1)
+        humanScore++
+    else if (winner == -1)
+        computerScore++
+
+    score.textContent = "Score: " + humanScore + "-" + computerScore
+
+    if (humanScore == 5 || computerScore == 5) {
+        displayWinner()
+    }
+    else {
+        final.textContent = '';
     }
 }
 
-function playGame(rounds = 5) {
-    let humanScore = 0
-    let computerScore = 0
+function displayWinner() {
 
-    for (let i = 0; i < rounds; i++) {
-        let winner = playRound(getHumanChoice(), getComputerChoice())
-        
-        if (winner == 1)
-            humanScore++
-        else if (winner == -1)
-            computerScore++
-
-        console.log("Score: " + humanScore + "-" + computerScore)
+    if (humanScore > computerScore) {
+        final.textContent = "You win!"
+    } else {
+        final.textContent = "You lost :("
     }
 
-    if (humanScore > computerScore)
-        console.log("You won!")
-    else if (humanScore < computerScore)
-        console.log("You lost!")
-    else
-        console.log("It's a tie!")
+    humanScore = 0;
+    computerScore = 0;
 }
-
-playGame()
